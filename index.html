@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livestock Tracker</title>
+   
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">  
+</head>
+
+<body>
+
+    <!-- ONBOARDING -->
+    <div id="screen-onboarding" class="screen active">
+        <div class="logo-container">
+            <i class="fa-solid fa-cow main-logo"></i>
+            <h1 id="txt_logo_title">Livestock Tracker</h1>
+        </div>
+        <div id="step-identity" class="onboarding-step">
+            <h3 id="txt_welcome">Welcome</h3>
+            <p class="step-desc" id="txt_enter_id">Enter your Gmail or Phone</p>
+            <input type="text" id="login-id" placeholder="Gmail or Phone Number">
+            <button onclick="proceedToPassword()" class="btn-primary" id="btn_continue1">Continue</button>
+        </div>
+        <div id="step-password" class="onboarding-step hidden">
+            <h3 id="txt_enter_otp">Enter OTP</h3>
+            <p class="step-desc" id="otp-message">We sent an OTP to your email.</p>
+            <input type="text" id="login-pass" placeholder="4-digit OTP">
+            <button onclick="verifyLogin()" class="btn-primary" id="btn_verify">Verify & Login</button>
+        </div>
+        <div id="step-farm" class="onboarding-step hidden">
+            <h3 id="txt_setup_farm">Setup your farm</h3>
+            <input type="text" id="setup-farm-name" placeholder="Enter Farm Name">
+            <button onclick="proceedToLanguage()" class="btn-primary" id="btn_continue2">Continue</button>
+        </div>
+        <div id="step-language" class="onboarding-step hidden">
+            <h3 id="txt_select_lang">Select Language</h3>
+            <select id="setup-lang" class="lang-select-large">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="hi">हिंदी (Hindi)</option>
+            </select>
+            <button onclick="finishSetup()" class="btn-primary" id="btn_finish">Finish Setup</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden">
+        <header class="top-header">
+            <div class="user-info">
+                <div class="avatar" id="user-avatar">F</div>
+                <div>
+                    <h2 id="display-farm-name">Farm</h2>
+                    <p id="greeting">Welcome</p>
+                </div>
+            </div>
+            <!-- Added ID to the button so we can hide it permanently -->
+            <button id="enable-notif-btn" class="btn-small" onclick="requestNotificationPermission()"><i
+                    class="fa-solid fa-bell"></i> <span id="txt_enable_notif">Enable Alerts</span></button>
+        </header>
+
+        <main id="content-area">
+            <!-- HOME -->
+            <div id="view-home" class="view active">
+                <h2 id="txt_dashboard" style="margin-bottom: 15px; color: var(--green-main);">Dashboard</h2>
+                <h3 id="txt_animal_list_title" class="section-title">My Animals</h3>
+                <div id="dashboard-animal-list" class="list-container" style="margin-bottom: 25px;"></div>
+                <h3 id="txt_upcoming_vaccines" class="section-title">Upcoming Vaccinations</h3>
+                <div id="home-vaccine-alerts" class="list-container"></div>
+            </div>
+
+            <!-- ANIMALS -->
+            <div id="view-animals" class="view">
+                <div class="view-header">
+                    <h2 id="txt_manage_animals">Manage Animals</h2>
+                </div>
+                <div class="form-card">
+                    <input type="text" id="animal-tag" placeholder="Tag Number (e.g., #101)">
+                    <input type="text" id="animal-name" placeholder="Animal Name (e.g., Lakshmi)">
+                    <input type="text" id="animal-breed" placeholder="Breed (e.g., Gir, Holstein)">
+                    <input type="number" id="animal-age" placeholder="Age in months (e.g., 3)">
+                    <label style="font-size:12px; color:#666; margin-bottom:-5px;">Animal Type</label>
+                    <select id="animal-type">
+                        <option value="Cow">Cow</option>
+                        <option value="Buffalo">Buffalo</option>
+                        <option value="Goat">Goat</option>
+                        <option value="Sheep">Sheep</option>
+                    </select>
+                    <label style="font-size:12px; color:#666; margin-bottom:-5px;">Gender</label>
+                    <select id="animal-gender">
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                    <button onclick="addAnimal()" class="btn-primary" id="btn_save_animal">+ Save & Calculate
+                        Schedule</button>
+                </div>
+                <div id="animal-list-container" class="list-container"></div>
+            </div>
+
+            <!-- FINANCE -->
+            <div id="view-finance" class="view">
+                <div class="view-header">
+                    <h2 id="txt_finances">Farm Finances</h2>
+                </div>
+                <div class="finance-summary">
+                    <p id="txt_total_balance">Total Balance</p>
+                    <h1 id="total-balance" class="text-green">₹0.00</h1>
+                </div>
+                <div class="form-card">
+                    <input type="text" id="fin-desc" placeholder="Description (e.g., Milk Sale)">
+                    <input type="number" id="fin-amount" placeholder="Amount (₹)">
+                    <select id="fin-type">
+                        <option value="income">Income (+)</option>
+                        <option value="expense">Expense (-)</option>
+                    </select>
+                    <button onclick="addFinance()" class="btn-primary" id="btn_add_trans">Add Transaction</button>
+                </div>
+                <div id="finance-list" class="list-container"></div>
+            </div>
+
+            <!-- RECORDS -->
+            <div id="view-records" class="view">
+                <div class="view-header">
+                    <h2 id="txt_records">Health Records</h2>
+                </div>
+                <div class="form-card">
+                    <select id="record-animal-select">
+                        <option value="">Select Animal</option>
+                    </select>
+                    <input type="text" id="record-note" placeholder="Note (e.g., Deworming given)">
+                    <button onclick="addRecord()" class="btn-primary" id="btn_save_record">Save Record</button>
+                </div>
+                <div id="records-list" class="list-container"></div>
+            </div>
+
+            <!-- MORE -->
+            <div id="view-more" class="view">
+                <div class="view-header">
+                    <h2 id="txt_more">More Settings</h2>
+                </div>
+                <div class="profile-card mb-20">
+                    <div class="avatar large-avatar" id="settings-avatar">F</div>
+                    <div>
+                        <h3 id="settings-farm-name">Farm Name</h3>
+                        <p id="settings-login-id">user@gmail.com</p>
+                    </div>
+                </div>
+                <div class="menu-list">
+                    <div class="menu-item" onclick="switchTab('view-diseases')">
+                        <i class="fa-solid fa-virus text-red"></i> <span id="txt_disease_center">Disease Center</span>
+                        <i class="fa-solid fa-chevron-right arrow"></i>
+                    </div>
+                    <div class="menu-item" onclick="switchTab('view-instructions')">
+                        <i class="fa-solid fa-notes-medical text-blue"></i> <span id="txt_care_guide">Pre/Post Care
+                            Guide</span>
+                        <i class="fa-solid fa-chevron-right arrow"></i>
+                    </div>
+                    <div class="menu-item" onclick="backupData()">
+                        <i class="fa-solid fa-download text-green"></i> <span id="txt_backup">Backup Data</span>
+                        <i class="fa-solid fa-chevron-right arrow"></i>
+                    </div>
+                    <div class="menu-item" onclick="resetApp()">
+                        <i class="fa-solid fa-right-from-bracket text-red"></i> <span id="txt_logout">Logout &
+                            Delete</span>
+                        <i class="fa-solid fa-chevron-right arrow"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRE/POST INSTRUCTIONS -->
+            <div id="view-instructions" class="view">
+                <div class="view-header">
+                    <button onclick="switchTab('view-more', 'nav-more')" class="back-btn"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h2 id="txt_care_title">Care Instructions</h2>
+                </div>
+                <div class="disease-card">
+                    <div class="disease-header">
+                        <h3 style="color:var(--green-main);" id="txt_before_vac">Before Vaccination</h3>
+                        <button class="play-voice-btn" onclick="speakInstructions('before')"><i
+                                class="fa-solid fa-volume-high"></i></button>
+                    </div>
+                    <!-- HTML Lists for JS to populate -->
+                    <ul style="margin-left: 20px; line-height: 1.8; color:#555; font-size:14px;" id="list_before"></ul>
+                </div>
+                <div class="disease-card">
+                    <div class="disease-header">
+                        <h3 style="color:var(--red);" id="txt_after_vac">After Vaccination</h3>
+                        <button class="play-voice-btn" onclick="speakInstructions('after')"><i
+                                class="fa-solid fa-volume-high"></i></button>
+                    </div>
+                    <ul style="margin-left: 20px; line-height: 1.8; color:#555; font-size:14px;" id="list_after"></ul>
+                </div>
+            </div>
+
+            <!-- DISEASES -->
+            <div id="view-diseases" class="view">
+                <div class="view-header">
+                    <button onclick="switchTab('view-more', 'nav-more')" class="back-btn"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h2 id="txt_disease_title">Disease Center</h2>
+                </div>
+                <div id="disease-list-container"></div>
+            </div>
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" id="nav-home" onclick="switchTab('view-home', 'nav-home')"><i
+                    class="fa-solid fa-house"></i><span id="nav_txt_home">Home</span></div>
+            <div class="nav-item" id="nav-animals" onclick="switchTab('view-animals', 'nav-animals')"><i
+                    class="fa-solid fa-cow"></i><span id="nav_txt_animals">Animals</span></div>
+            <div class="nav-item" id="nav-finance" onclick="switchTab('view-finance', 'nav-finance')"><i
+                    class="fa-solid fa-money-bill-wave"></i><span id="nav_txt_finance">Finance</span></div>
+            <div class="nav-item" id="nav-records" onclick="switchTab('view-records', 'nav-records')"><i
+                    class="fa-solid fa-list-ul"></i><span id="nav_txt_records">Records</span></div>
+            <div class="nav-item" id="nav-more" onclick="switchTab('view-more', 'nav-more')"><i
+                    class="fa-solid fa-bars"></i><span id="nav_txt_more">More</span></div>
+        </nav>
+    </div>
+
+    <script src="js/voice.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
